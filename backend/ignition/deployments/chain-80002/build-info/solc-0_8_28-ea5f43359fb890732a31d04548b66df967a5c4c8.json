@@ -1,0 +1,57 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-ea5f43359fb890732a31d04548b66df967a5c4c8",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.4.1"
+  },
+  "userSourceNameMap": {
+    "contracts/AveyrinGenesis.sol": "project/contracts/AveyrinGenesis.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": [
+        "project/:@chainlink/contracts/=npm/@chainlink/contracts@1.5.0/"
+      ]
+    },
+    "sources": {
+      "npm/@chainlink/contracts@1.5.0/src/v0.8/shared/interfaces/AggregatorV3Interface.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\n// solhint-disable-next-line interface-starts-with-i\ninterface AggregatorV3Interface {\n  function decimals() external view returns (uint8);\n\n  function description() external view returns (string memory);\n\n  function version() external view returns (uint256);\n\n  function getRoundData(\n    uint80 _roundId\n  ) external view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound);\n\n  function latestRoundData()\n    external\n    view\n    returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound);\n}\n"
+      },
+      "project/contracts/AveyrinGenesis.sol": {
+        "content": "// SPDX-License-Identifier: UNLICENSED\r\n// Copyright (C) 2026 Addi Aveyrin\r\n// You must legally be 18+ years or older to use this contract\r\n\r\npragma solidity ^0.8.28;\r\n\r\nimport \"./AveyrinHashBank.sol\";\r\n\r\ncontract AveyrinGenesis {\r\n\r\n  address public aveyrin;\r\n  uint256 public usdFee;\r\n  address public _priceFeed;\r\n  \r\n  struct AveyrinHashBanks {\r\n      bytes32 hashCode; // Searchable Hash Code\r\n      address bankAddy; // Hash Code Contracts Address'\r\n  }\r\n\r\n\r\n  AveyrinHashBanks[] public hashBanks;\r\n  \r\n  // Get HashCode's Contract Address, if exists\r\n  mapping(bytes32 => address) public bankIDLoc;\r\n\r\n  event HashBankCreated(bytes32 indexed id, address child);\r\n\r\n  constructor(address _priceFeedAddress){\r\n    aveyrin = msg.sender;\r\n    usdFee = 3;\r\n    _priceFeed = _priceFeedAddress;\r\n  }\r\n\r\n  function createHashBank(bytes32 _id, bytes32 myID_1, bytes16 myID_2, bytes32 _attributes)\r\n      external\r\n      returns (address)\r\n  {\r\n      require(bankIDLoc[_id] == address(0), \"Hash Bank already exists.\");\r\n      require(myID_1 != bytes32(0) || myID_2 != bytes16(0), \"Invalid ID\");\r\n\r\n      AveyrinHashBank child = new AveyrinHashBank(\r\n        address(this),\r\n        aveyrin,\r\n        _priceFeed,\r\n        _id, \r\n        block.timestamp,\r\n        _attributes, \r\n        myID_1,\r\n        myID_2\r\n      );\r\n\r\n      address hashBankAddy = address(child);\r\n\r\n      bankIDLoc[_id] = hashBankAddy;\r\n\r\n      hashBanks.push(AveyrinHashBanks({\r\n          hashCode: _id,\r\n          bankAddy: hashBankAddy\r\n      }));\r\n\r\n      emit HashBankCreated(_id, hashBankAddy);\r\n      return hashBankAddy;\r\n  }\r\n\r\n  function getRecord(uint256 index) external view returns (AveyrinHashBanks memory) {\r\n      return hashBanks[index];\r\n  }\r\n\r\n  function setUsdFee(uint256 newFee) external {\r\n      require(msg.sender == aveyrin, \"Not owner\");\r\n      usdFee = newFee;\r\n  }\r\n}\r\n"
+      },
+      "project/contracts/AveyrinHashBank.sol": {
+        "content": "// SPDX-License-Identifier: UNLICENSED\r\n// Copyright (C) 2026 Addi Aveyrin\r\n// You must legally be 18+ years or older to use this contract\r\n\r\npragma solidity ^0.8.28;\r\n\r\nimport \"./AveyrinGenesis.sol\";\r\nimport {AggregatorV3Interface} from \"@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol\";\r\n\r\ninterface IAveyrinGenesis {\r\n    function usdFee() external view returns (uint256);\r\n}\r\n\r\ncontract AveyrinHashBank {\r\n  AggregatorV3Interface internal priceFeed;\r\n  IAveyrinGenesis public genesis;\r\n\r\n  struct MyID {\r\n    bytes32 part1;\r\n    bytes16 part2;\r\n  }\r\n\r\n  struct Identity {\r\n    uint256 date;\r\n    bytes32 hashCode2;\r\n    MyID myID;\r\n  }\r\n\r\n  address public aveyrin;\r\n  bytes32 hashCode;\r\n  Identity[] public entries;\r\n\r\n  constructor(address _genesis, address _aveyrin, address _priceFeed, bytes32 _id, uint256 _date, bytes32 _attributes, bytes32 myID_1, bytes16 myID_2) {\r\n      genesis = IAveyrinGenesis(_genesis);\r\n      hashCode = _id;\r\n\r\n      aveyrin = _aveyrin;\r\n      priceFeed = AggregatorV3Interface(_priceFeed);\r\n\r\n      entries.push(Identity({\r\n          date: _date,\r\n          hashCode2: _attributes,\r\n          myID: MyID(myID_1, myID_2)\r\n      }));\r\n  }\r\n\r\n  event NewIdentityAdded(bytes32 hashCode, MyID _myID);\r\n\r\n  function getRequiredFee() public view returns (uint256) {\r\n      int256 price = getLatestPrice();\r\n      require(price > 0, \"Invalid price\");\r\n\r\n      uint256 usdAmount = genesis.usdFee() * 1e8;\r\n      uint256 requiredPOL = (usdAmount * 1e18) / uint256(price);\r\n\r\n      return requiredPOL;\r\n  }\r\n\r\n  function addEntry(bytes32 _attributes, bytes32 myID_1, bytes16 myID_2) external payable {\r\n\r\n    require(myID_1 != bytes32(0) || myID_2 != bytes16(0), \"Invalid ID\");\r\n    \r\n    uint256 requiredFee = getRequiredFee();\r\n    require(msg.value >= requiredFee, \"Insufficient fee\");\r\n\r\n    // Send fee using call (cheaper + safer than transfer)\r\n    (bool sent, ) = aveyrin.call{value: requiredFee}(\"\");\r\n    require(sent, \"Fee transfer failed\");\r\n\r\n    // Refund excess (only if needed)\r\n    uint256 excess = msg.value - requiredFee;\r\n    if (excess > 0) {\r\n        (bool refunded, ) = msg.sender.call{value: excess}(\"\");\r\n        require(refunded, \"Refund failed\");\r\n    }\r\n\r\n    uint256 _date = block.timestamp;\r\n\r\n    MyID memory _myID = MyID(myID_1, myID_2);\r\n\r\n    entries.push(Identity({\r\n        date: _date,\r\n        hashCode2: _attributes,\r\n        myID: _myID\r\n    }));\r\n\r\n    emit NewIdentityAdded(hashCode, _myID);\r\n\r\n    uint256 len = entries.length;\r\n\r\n    if (len < 5) return;\r\n\r\n    uint256 pruneCount = 0;\r\n\r\n    // Check for old entries & remove\r\n    for (uint256 i = 0; i < 3; i++) {\r\n        if (_date > entries[i].date + 90 days) {\r\n            pruneCount++;\r\n        } else {\r\n            break;\r\n        }\r\n    }\r\n\r\n    if (pruneCount == 0) return;\r\n\r\n    // Reduce Array\r\n    for (uint256 i = 0; i < len - pruneCount; i++) {\r\n        entries[i] = entries[i + pruneCount];\r\n    }\r\n\r\n    for (uint256 i = 0; i < pruneCount; i++) {\r\n        entries.pop();\r\n    }\r\n  }\r\n\r\n   function getLatestPrice() public view returns (int256) {\r\n        (\r\n            , \r\n            int256 price,\r\n            ,\r\n            ,\r\n            \r\n        ) = priceFeed.latestRoundData();\r\n        return price;\r\n    }\r\n\r\n}\r\n"
+      }
+    }
+  }
+}

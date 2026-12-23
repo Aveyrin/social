@@ -1,0 +1,10 @@
+{
+  "defaultPublication": {
+    "name": "Rosenites",
+    "networkName": "Polygon",
+    "chainId": 137,
+    "rpcUrl": "https://polygon.drpc.org",
+    "symbol": "POL",
+    "address": "0x70a06a14c7537509a2536dfed62f622c494f557c"
+  }
+}

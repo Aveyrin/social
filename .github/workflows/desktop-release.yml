@@ -1,0 +1,96 @@
+name: Desktop builds and releases
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            platform: windows-x64
+          - runner: macos-15-intel
+            platform: macos-x64
+          - runner: macos-15
+            platform: macos-arm64
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        working-directory: app/social_frontend
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/social_frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build standalone executable
+        run: npm run desktop:package
+      - name: Smoke-test and prepare release asset
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $directory = Get-ChildItem dist-desktop -Directory
+          if (@($directory).Count -ne 1) { throw 'Expected exactly one desktop build directory.' }
+          $release = Join-Path $env:RUNNER_TEMP 'release'
+          New-Item -ItemType Directory -Path $release | Out-Null
+          if ('${{ matrix.platform }}' -eq 'windows-x64') {
+            $executable = Join-Path $directory.FullName 'AveyrinSocial.exe'
+            node desktop/smoke-test.mjs $executable
+            if ($LASTEXITCODE -ne 0) { throw 'Desktop smoke test failed.' }
+            Copy-Item $executable (Join-Path $release 'AveyrinSocial-Windows-x64.exe')
+          } else {
+            $executable = Join-Path $directory.FullName 'AveyrinSocial'
+            & codesign --verify --strict $executable
+            if ($LASTEXITCODE -ne 0) { throw 'macOS signature verification failed.' }
+            node desktop/smoke-test.mjs $executable
+            if ($LASTEXITCODE -ne 0) { throw 'Desktop smoke test failed.' }
+            $archive = Join-Path $release 'AveyrinSocial-${{ matrix.platform }}.zip'
+            & ditto -c -k $directory.FullName $archive
+            if ($LASTEXITCODE -ne 0) { throw 'Could not archive the macOS executable.' }
+            $extracted = Join-Path $env:RUNNER_TEMP 'extracted'
+            & ditto -x -k $archive $extracted
+            if ($LASTEXITCODE -ne 0) { throw 'Could not extract the macOS archive.' }
+            node desktop/smoke-test.mjs (Join-Path $extracted 'AveyrinSocial')
+            if ($LASTEXITCODE -ne 0) { throw 'Extracted macOS executable failed its smoke test.' }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AveyrinSocial-${{ matrix.platform }}
+          path: ${{ runner.temp }}/release/*
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem release-assets -File | ForEach-Object { $_.FullName })
+          if ($files.Count -ne 3) { throw 'Expected three desktop release assets.' }
+          gh release create $env:GITHUB_REF_NAME @files --verify-tag --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create the GitHub release.' }

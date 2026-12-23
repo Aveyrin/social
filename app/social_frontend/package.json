@@ -1,0 +1,42 @@
+{
+  "name": "aveyrin",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite-ssg build",
+    "preview": "vite preview",
+    "desktop:package": "npm run build && node desktop/package.mjs"
+  },
+  "dependencies": {
+    "@metamask/connect-evm": "^0.9.1",
+    "@tailwindcss/vite": "^4.0.17",
+    "chart.js": "^4.4.8",
+    "ethers": "^6.16.0",
+    "front-matter": "^4.0.2",
+    "ngeohash": "^0.6.3",
+    "ol": "^10.8.0",
+    "openmoji": "^17.0.0",
+    "primeicons": "^7.0.0",
+    "primevue": "^4.3.2",
+    "tailwind-merge": "^3.0.2",
+    "tailwindcss": "^4.0.17",
+    "tailwindcss-primeui": "^0.6.1",
+    "viem": "^2.47.10",
+    "vite-ssg": "^28.3.0",
+    "vue": "^3.5.13",
+    "vue-markdown-render": "^2.3.0",
+    "vue-router": "5.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.13",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/tsconfig": "^0.7.0",
+    "beasties": "^0.3.5",
+    "postject": "^1.0.0-alpha.6",
+    "typescript": "~5.7.2",
+    "vite": "^6.2.0",
+    "vue-tsc": "^2.2.4"
+  }
+}
