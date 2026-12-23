@@ -4,6 +4,8 @@
 
 A contract-based social discovery application.
 
+![Aveyrin Social Discovery Preview](https://github.com/Aveyrin/social/blob/main/app/social_frontend/public/images/examples/1.png)
+
 > On-chain data is public, permanent, searchable and associated with the sending wallet.
 > Encoded genomes are not encryption; this includes sensitive characteristics, location, contact, identifiers, and photo URLs. Photos and RPC providers can also track visitors.
 
@@ -39,6 +41,8 @@ And I cannot ignore that. I cannot pretend that the promise of connection someho
 
 ## The Challenge
 
+![Aveyrin Social Discovery Preview](https://github.com/Aveyrin/social/blob/main/app/social_frontend/public/images/examples/3.png)
+
 I have included a non-technical form for anyone to easily publish their own design of what traits, questions, and filters one thinks to be the perfect combination. Maybe I am not the one to find the best design, or the more valuable set of filters to be able to fill in.
 
 But perhaps the challenge itself is misguided. Perhaps there is no perfect combination of questions, no ideal arrangement of characteristics, no definitive set of preferences capable of revealing the people with whom we might find belonging. What one person considers essential, another may consider irrelevant. What seems desirable in imagination may prove meaningless in experience. And what we believe we want may not always resemble what ultimately brings us happiness. This uncertainty is not necessarily a failure of design. It may simply be a consequence of the complexity of human relationships.
@@ -54,6 +58,8 @@ For I do not believe that the responsibility of creating a more connected societ
 Maybe the challenge is not to build a system that finds the perfect person. Maybe it is to build a culture in which people no longer feel compelled to become perfect before they are allowed to be found.
 
 ## A Person Is Just a Resume
+
+![Aveyrin Social Discovery Preview](https://github.com/Aveyrin/social/blob/main/app/social_frontend/public/images/examples/2.png)
 
 Dating has become this modern performance. Constantly, with every negative experience, some opportunity to grow bigger, stronger, prettier, healthier, wealthier, more. More, more, more. We never feel enough. We never feel heard. We never feel seen. We think that a romantic partner will come along and fulfill all these giant voids. But they can't, and they won't. We need community. We need acceptance. We need understanding.
 
@@ -156,6 +162,8 @@ The following psychological concepts provide a research foundation for the quest
 ---
 
 # Technical Documentation
+
+![Aveyrin Social Publication Studio Preview](https://github.com/Aveyrin/social/blob/main/app/social_frontend/public/images/examples/3.png)
 
 ## What is implemented
 
